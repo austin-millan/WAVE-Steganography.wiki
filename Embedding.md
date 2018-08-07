@@ -1,39 +1,31 @@
 # Algorithms Used for Embedding
 
-#### Hide text in audio ([5.1](http://shodhganga.inflibnet.ac.in/bitstream/10603/147552/14/14_chapter%205.pdf))
+#### Text in WAV File
 ```
-1. Read the text and cover audio file to get the audio samples and the
-frequency.
-2. Encrypt text file using [specify later].
-3. Convert the encrypted text file to binary.
-4. Use discrete wavelet transformation function (Haar IWT) to tranform
-the cover, returning detailed coefficients CD and approximation
-coefficients CA.
-5. Embed the encrypted text.
-    5a. Hide the message size (the first CD coefficient is replaced by
-    the size).
-    5b. Hide the actual message.
-6. Reconstruction of stego audio signal by applying inverse DWT to
-CA and modified CD.
+1. Read in the text and 16-bit cover WAV audio file.
+2. Embed the text file using LSB technique, storing bits of the text file in the data section of the WAV file:
+  2a. Store the length of the text file, storing the bits representing the (32-bit) file size within
+the first 32 samples (16-bits per sample = 512 bits) of the WAV file.
+within. 
+  2b. Store the text file in the remaining samples of the WAV file.
+  2c. Save.
+Done.
 ```
 
 
-#### Hide image in audio ([5.2](http://shodhganga.inflibnet.ac.in/bitstream/10603/147552/14/14_chapter%205.pdf))
+#### Image in audio
 
 ```
-1. Read the image and cover audio file to get the audio samples and the
-frequency.
-2. Encrypt image using modified Arnold transformation.
-3. Convert the encrypted image to binary.
-4. Use discrete wavelet transformation function (Haar IWT) to tranform
-the cover, returning detailed coefficients CD and approximation
-coefficients CA.
-5. Convert CD to binary.
-6. For each coefficient of CD:
-    6a) if 2^p <= CD and CD < 2^(p+1) for some integer p
-    6b) NBR <- p - OBH (original bits to be held)
-7. Remaining replaceable bits of each CD are used to store the encrypted
-image. The image bits starting from MSB, are stored in LSB’s of each CD.
-8. Reconstruction of stego audio signal by applying inverse DWT to
-CA and modified CD.
+1. Read in the image and 16-bit cover WAV audio file.
+2. Encrypt the image using a modified Henon map formula.
+  2a. Generate a series of values using the henon map formulas for every row in the image.
+  2b. Looping over the pixels of the image, perform bitwise XOR-op on the R, G, and B channels
+of the pixel, using Henon value generated in the previous step.
+3. Embed the image file using LSB technique, storing bits of the image in the data section of the WAV file:
+  3a. Store the length of the image file, storing the bits representing the (32-bit) file size within
+the first 32 samples (16-bits per sample = 512 bits) of the WAV file.
+within. 
+  3b. Store the image file in the remaining samples of the WAV file.
+  3c. Save.
+Done.
 ```
